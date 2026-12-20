@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>まいにちポイントアプリ</title>
+  <style>
+    :root {
+      --bg: #FFF6F8;
+      --accent: #FF7AA2;
+      --soft: #FFE3EC;
+      --text: #3A2E39;
+      --muted: #7C6B77;
+      --card: #FFFFFF;
+      --ok-bg: #FFF0F5;
+      --border: #F5D5E0;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.25s ease;
+      padding: 16px 14px 56px;
+      overflow-x: hidden;
+    }
+    .app { max-width: 540px; margin: 0 auto; }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      border: 3px solid transparent;
+      border-radius: 22px;
+      background: #fff;
+      padding: 12px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      transition: transform 0.12s ease, border-color 0.2s ease;
+    }
+    .tab:active { transform: scale(0.97); }
+    .tab.active { border-color: var(--accent); background: var(--soft); }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.07);
+      font-weight: 700;
+    }
+    .hero {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+      margin-bottom: 16px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .kid-title { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; }
+    .points-pill {
+      background: var(--soft);
+      color: var(--text);
+      border: 2px solid var(--accent);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-weight: 800;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+    .bar-wrap {
+      width: 100%;
+      height: 18px;
+      background: #F1F3F5;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .goal-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--muted);
+      margin: 14px 4px 8px;
+      letter-spacing: 0.04em;
+    }
+    .mission {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 13px 14px;
+      margin-bottom: 9px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+      transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .mission:active { transform: scale(0.98); }
+    .mission.done { background: var(--ok-bg); border-color: var(--accent); }
+    .mission.pop { animation: popCard 0.36s ease; }
+    @keyframes popCard {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+    .m-icon { font-size: 24px; flex-shrink: 0; }
+    .m-text { flex: 1; font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.35; }
+    .m-stamp {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #F3F4F6;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .mission.done .m-stamp { background: var(--accent); color: #fff; }
+    .parent-box {
+      margin-top: 22px;
+      background: rgba(255,255,255,0.78);
+      border: 1.5px dashed #D1C4CE;
+      border-radius: 20px;
+      padding: 14px;
+    }
+    .parent-label { font-size: 12px; font-weight: 800; color: var(--muted); margin-bottom: 10px; }
+    .parent-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .p-btn {
+      border: 1.5px solid #C8BAC5;
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .p-btn.primary { background: var(--soft); border-color: var(--accent); }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(20px);
+      background: #2B242B;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ごほうび達成アニメーション */
+    .celebration {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 45;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .celebration.active { display: flex; }
+    .confetti-layer { position: absolute; inset: 0; overflow: hidden; }
+    .confetti {
+      position: absolute;
+      top: -24px;
+      width: 12px;
+      height: 18px;
+      border-radius: 4px;
+      animation: fall var(--dur, 2.2s) linear var(--delay, 0s) forwards;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-24px) rotate(0deg); opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(105vh) rotate(540deg); opacity: 0; }
+    }
+    .banner {
+      position: relative;
+      background: #fff;
+      border: 4px solid var(--accent);
+      border-radius: 30px;
+      padding: 24px 26px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.18);
+      animation: bannerIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      max-width: 360px;
+      width: 100%;
+    }
+    @keyframes bannerIn {
+      0% { transform: scale(0.5) translateY(20px); opacity: 0; }
+      70% { transform: scale(1.06) translateY(-4px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .banner-emoji { font-size: 46px; line-height: 1.1; margin-bottom: 6px; }
+    .banner-title { font-size: 22px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+    .banner-sub { font-size: 14px; font-weight: 700; color: var(--muted); }
+
+    /* ミッション編集モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 24, 34, 0.48);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      background: #FFFDFD;
+      border-radius: 26px 26px 0 0;
+      padding: 18px 16px 28px;
+      overflow-y: auto;
+      box-shadow: 0 -10px 30px rgba(0,0,0,0.16);
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .modal-title { font-size: 17px; font-weight: 800; }
+    .close-btn {
+      border: none;
+      background: #F3E8EE;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .form-card {
+      background: #FFF6F9;
+      border: 1.5px solid #F2D4DF;
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .form-grid { display: grid; grid-template-columns: 76px 1fr; gap: 8px; margin-bottom: 8px; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1.5px solid #DEC8D2;
+      background: #fff;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+    }
+    .add-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 11px;
+      cursor: pointer;
+    }
+    .edit-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1.5px solid #EFE2E8;
+      border-radius: 16px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .edit-meta { flex: 1; min-width: 0; }
+    .edit-name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .edit-sub { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .pt-ctrl { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .mini-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1.5px solid #D3C3CC;
+      background: #fff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pt-val { min-width: 34px; text-align: center; font-size: 13px; font-weight: 800; }
+    .del-btn {
+      border: none;
+      background: #FEE2E2;
+      color: #B91C1C;
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .restore-row { margin-top: 12px; text-align: right; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="tabs">
+      <button class="tab" id="tab-fuuko" onclick="switchKid('fuuko')">
+        <span>🌸 ふうこ</span>
+        <span class="badge">小3</span>
+      </button>
+      <button class="tab" id="tab-genichiro" onclick="switchKid('genichiro')">
+        <span>🦕 げんいちろう</span>
+        <span class="badge">年長</span>
+      </button>
+    </div>
+
+    <div class="hero">
+      <div class="hero-top">
+        <div class="kid-title" id="kidTitle"></div>
+        <div class="points-pill" id="totalBadge"></div>
+      </div>
+      <div class="bar-wrap"><div class="bar-fill" id="goalBar"></div></div>
+      <div class="goal-text">
+        <span id="todayText"></span>
+        <span id="remainText"></span>
+      </div>
+    </div>
+
+    <div id="missionList"></div>
+
+    <div class="parent-box">
+      <div class="parent-label">おうちの人メニュー</div>
+      <div class="parent-actions">
+        <button class="p-btn primary" onclick="openEditor()">ミッションを編集</button>
+        <button class="p-btn" id="soundBtn" onclick="toggleSound()">おと：ON</button>
+        <button class="p-btn" onclick="redeemReward()">ごほうびと交換（-10pt）</button>
+        <button class="p-btn" onclick="changeGoal()">目標ポイント変更</button>
+        <button class="p-btn" onclick="resetToday()">きょうの記録をリセット</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ミッション編集モーダル -->
+  <div class="modal-backdrop" id="editorBackdrop" onclick="handleBackdropClick(event)">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">ミッションの追加・編集</div>
+        <button class="close-btn" onclick="closeEditor()">とじる</button>
+      </div>
+
+      <div class="form-card">
+        <div class="form-grid">
+          <input id="newIcon" type="text" value="⭐" maxlength="4" aria-label="アイコン" />
+          <input id="newLabel" type="text" placeholder="漢字まじり（例：おふろをそうじする）" />
+        </div>
+        <div class="form-grid">
+          <input id="newPoint" type="number" min="1" max="10" value="1" aria-label="ポイント" />
+          <input id="newTitle" type="text" placeholder="ひらがな（例：おふろをそうじする）" />
+        </div>
+        <div class="form-grid-2">
+          <select id="newTiming">
+            <option value="morning">あさ</option>
+            <option value="after_school">かえったら</option>
+            <option value="study">べんきょう・ならいごと</option>
+            <option value="life" selected>せいかつ</option>
+          </select>
+          <select id="newTarget">
+            <option value="common">みんな（共通）</option>
+            <option value="elementary">ふうこ（小3）のみ</option>
+            <option value="kindergarten">げんいちろう（年長）のみ</option>
+          </select>
+        </div>
+        <button class="add-btn" onclick="addMission()">＋ ミッションを追加</button>
+      </div>
+
+      <div id="editorList"></div>
+
+      <div class="restore-row">
+        <button class="p-btn" onclick="restoreDefaultMissions()">初期の12項目に戻す</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="celebration" id="celebration">
+    <div class="confetti-layer" id="confettiLayer"></div>
+    <div class="banner">
+      <div class="banner-emoji">🎉👑✨</div>
+      <div class="banner-title" id="bannerTitle">ごほうび たっせい！</div>
+      <div class="banner-sub" id="bannerSub">おうちの人にごほうびをもらおう！</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "kids_point_app_sibling_v1";
+    const TIMING_LABELS = {
+      morning: "あさ",
+      after_school: "かえったら",
+      study: "べんきょう・ならいごと",
+      life: "せいかつ"
+    };
+    const TARGET_LABELS = {
+      common: "共通",
+      elementary: "ふうこ（小3）",
+      kindergarten: "げんいちろう（年長）"
+    };
+
+    const DEFAULT_MISSIONS = [
+      { id: "m1", title: "あさごはんをたべる", label: "朝しっかりごはんを食べる", timing: "morning", target: "common", point: 1, icon: "🍙" },
+      { id: "m2", title: "てきぱききがえる", label: "朝てきぱきと着替える", timing: "morning", target: "common", point: 1, icon: "👕" },
+      { id: "m3", title: "じかんどおりにしたく", label: "朝時間通りにしたくを終える", timing: "morning", target: "common", point: 1, icon: "⏰" },
+      { id: "m4", title: "あらいものをだす", label: "幼稚園から帰ったら洗い物を出す", timing: "after_school", target: "kindergarten", point: 1, icon: "🫙" },
+      { id: "m5", title: "おてがみをだす", label: "学校から帰ったらお手紙を出す", timing: "after_school", target: "elementary", point: 1, icon: "✉️" },
+      { id: "m6", title: "しゅくだいをする", label: "宿題をする", timing: "study", target: "elementary", point: 1, icon: "✏️" },
+      { id: "m7", title: "しゅくだいをみなおす", label: "宿題を見直しする", timing: "study", target: "elementary", point: 1, icon: "🔍" },
+      { id: "m8", title: "ほんを1さつよむ", label: "本を1冊読む", timing: "study", target: "common", point: 1, icon: "📖" },
+      { id: "m9", title: "からてのれんしゅう", label: "空手の練習をする", timing: "study", target: "common", point: 1, icon: "🥋" },
+      { id: "m10", title: "えいごのれんしゅう", label: "英語の練習をする", timing: "study", target: "common", point: 1, icon: "🔤" },
+      { id: "m11", title: "しょっきをさげる", label: "ごはんを食べたら食器を下げる", timing: "life", target: "common", point: 1, icon: "🍽️" },
+      { id: "m12", title: "ふくをせんめんじょへ", label: "脱いだ服を洗面所に持っていく", timing: "life", target: "common", point: 1, icon: "🧺" }
+    ];
+
+    const DEFAULT_STATE = {
+      activeKid: "fuuko",
+      soundEnabled: true,
+      profiles: [
+        {
+          id: "fuuko",
+          name: "ふうこ",
+          gradeLabel: "小3",
+          avatar: "🌸",
+          role: "elementary",
+          displayMode: "kanji",
+          theme: { bg: "#FFF6F8", accent: "#FF7AA2", soft: "#FFE3EC", border: "#F5D5E0", okBg: "#FFF0F5" },
+          totalPoints: 0,
+          goalPoints: 20
+        },
+        {
+          id: "genichiro",
+          name: "げんいちろう",
+          gradeLabel: "年長",
+          avatar: "🦕",
+          role: "kindergarten",
+          displayMode: "hiragana",
+          theme: { bg: "#F2FAFF", accent: "#38BDF8", soft: "#DCF3FF", border: "#BAE6FD", okBg: "#E0F2FE" },
+          totalPoints: 0,
+          goalPoints: 15
+        }
+      ],
+      missions: structuredClone(DEFAULT_MISSIONS),
+      dailyLogs: {}
+    };
+
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!state.soundEnabled) return null;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+    function playTone(freq, startOffset, duration, type = "sine", volume = 0.08) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + startOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.03);
+    }
+    function playCheckSound() { playTone(523.25, 0, 0.16, "sine", 0.09); playTone(659.25, 0.09, 0.22, "sine", 0.09); }
+    function playUncheckSound() { playTone(392.0, 0, 0.11, "triangle", 0.05); }
+    function playFanfareSound() { [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => playTone(n, i * 0.11, 0.35, "sine", 0.1)); }
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          soundEnabled: parsed.soundEnabled ?? true,
+          profiles: Array.isArray(parsed.profiles) && parsed.profiles.length === 2
+            ? parsed.profiles
+            : structuredClone(DEFAULT_STATE.profiles),
+          missions: Array.isArray(parsed.missions) && parsed.missions.length
+            ? parsed.missions
+            : structuredClone(DEFAULT_MISSIONS),
+          dailyLogs: parsed.dailyLogs && typeof parsed.dailyLogs === "object" ? parsed.dailyLogs : {}
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function getActiveProfile() {
+      return state.profiles.find(p => p.id === state.activeKid) || state.profiles[0];
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      saveState();
+      updateSoundButton();
+      if (state.soundEnabled) playCheckSound();
+      showToast(state.soundEnabled ? "おとを ON にしたよ" : "おとを OFF にしたよ");
+    }
+    function updateSoundButton() {
+      document.getElementById("soundBtn").textContent = state.soundEnabled ? "おと：ON" : "おと：OFF";
+    }
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function triggerCelebration(profile) {
+      const wrap = document.getElementById("celebration");
+      const layer = document.getElementById("confettiLayer");
+      document.getElementById("bannerTitle").textContent = `${profile.name} すごい！ごほうび達成！`;
+      document.getElementById("bannerSub").textContent = `${profile.goalPoints}ポイント たまったよ！`;
+      const colors = [profile.theme.accent, "#FFD166", "#6EE7B7", "#93C5FD", "#F9A8D4"];
+      layer.innerHTML = "";
+      for (let i = 0; i < 36; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti";
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.setProperty("--dur", `${1.8 + Math.random() * 1.2}s`);
+        piece.style.setProperty("--delay", `${Math.random() * 0.45}s`);
+        layer.appendChild(piece);
+      }
+      wrap.classList.add("active");
+      playFanfareSound();
+      clearTimeout(triggerCelebration._t);
+      triggerCelebration._t = setTimeout(() => wrap.classList.remove("active"), 2900);
+    }
+
+    function switchKid(kidId) {
+      state.activeKid = kidId;
+      saveState();
+      render();
+    }
+
+    function toggleMission(missionId) {
+      const profile = getActiveProfile();
+      const kidId = profile.id;
+      const key = todayKey();
+      state.dailyLogs[key] = state.dailyLogs[key] || {};
+      const doneList = state.dailyLogs[key][kidId] || [];
+      const mission = state.missions.find(m => m.id === missionId);
+      if (!mission) return;
+
+      const prevPoints = profile.totalPoints;
+      const idx = doneList.indexOf(missionId);
+      let justChecked = false;
+
+      if (idx >= 0) {
+        doneList.splice(idx, 1);
+        profile.totalPoints = Math.max(0, profile.totalPoints - mission.point);
+        playUncheckSound();
+        showToast("チェックをはずしたよ");
+      } else {
+        doneList.push(missionId);
+        profile.totalPoints += mission.point;
+        justChecked = true;
+        playCheckSound();
+        showToast(`✨ +${mission.point}ポイント！`);
+      }
+
+      state.dailyLogs[key][kidId] = doneList;
+      saveState();
+      render(missionId);
+
+      if (justChecked && prevPoints < profile.goalPoints && profile.totalPoints >= profile.goalPoints) {
+        triggerCelebration(profile);
+      }
+    }
+
+    function openEditor() {
+      renderEditorList();
+      document.getElementById("editorBackdrop").classList.add("open");
+    }
+    function closeEditor() {
+      document.getElementById("editorBackdrop").classList.remove("open");
+    }
+    function handleBackdropClick(e) {
+      if (e.target.id === "editorBackdrop") closeEditor();
+    }
+
+    function addMission() {
+      const icon = (document.getElementById("newIcon").value || "⭐").trim();
+      const label = document.getElementById("newLabel").value.trim();
+      const titleInput = document.getElementById("newTitle").value.trim();
+      const point = Math.max(1, Math.min(10, parseInt(document.getElementById("newPoint").value, 10) || 1));
+      const timing = document.getElementById("newTiming").value;
+      const target = document.getElementById("newTarget").value;
+
+      if (!label && !titleInput) {
+        showToast("ミッション名を入力してね");
+        return;
+      }
+      state.missions.push({
+        id: "m_" + Date.now(),
+        icon,
+        label: label || titleInput,
+        title: titleInput || label,
+        point,
+        timing,
+        target
+      });
+      saveState();
+      document.getElementById("newLabel").value = "";
+      document.getElementById("newTitle").value = "";
+      document.getElementById("newPoint").value = "1";
+      renderEditorList();
+      render();
+      showToast("ミッションを追加したよ！");
+    }
+
+    function changeMissionPoint(missionId, delta) {
+      const m = state.missions.find(item => item.id === missionId);
+      if (!m) return;
+      const nextPt = Math.max(1, Math.min(10, m.point + delta));
+      if (nextPt === m.point) return;
+      const diff = nextPt - m.point;
+      m.point = nextPt;
+
+      const key = todayKey();
+      const todayMap = state.dailyLogs[key] || {};
+      state.profiles.forEach(p => {
+        const done = todayMap[p.id] || [];
+        if (done.includes(missionId)) {
+          p.totalPoints = Math.max(0, p.totalPoints + diff);
+        }
+      });
+
+      saveState();
+      renderEditorList();
+      render();
+    }
+
+    function deleteMission(missionId) {
+      const m = state.missions.find(item => item.id === missionId);
+      if (!m) return;
+      if (!confirm(`「${m.label}」を削除しますか？`)) return;
+      state.missions = state.missions.filter(item => item.id !== missionId);
+      saveState();
+      renderEditorList();
+      render();
+      showToast("削除したよ");
+    }
+
+    function restoreDefaultMissions() {
+      if (!confirm("ミッション一覧を初期の12項目に戻しますか？")) return;
+      state.missions = structuredClone(DEFAULT_MISSIONS);
+      saveState();
+      renderEditorList();
+      render();
+      showToast("初期リストに戻したよ");
+    }
+
+    function renderEditorList() {
+      const el = document.getElementById("editorList");
+      el.innerHTML = "";
+      state.missions.forEach(m => {
+        const row = document.createElement("div");
+        row.className = "edit-item";
+        row.innerHTML = `
+          <span style="font-size:20px">${m.icon}</span>
+          <div class="edit-meta">
+            <div class="edit-name">${m.label}</div>
+            <div class="edit-sub">${TIMING_LABELS[m.timing] || m.timing} / ${TARGET_LABELS[m.target] || m.target}</div>
+          </div>
+          <div class="pt-ctrl">
+            <button class="mini-btn" onclick="changeMissionPoint('${m.id}', -1)">-</button>
+            <span class="pt-val">${m.point}pt</span>
+            <button class="mini-btn" onclick="changeMissionPoint('${m.id}', 1)">+</button>
+          </div>
+          <button class="del-btn" onclick="deleteMission('${m.id}')">削除</button>
+        `;
+        el.appendChild(row);
+      });
+    }
+
+    function redeemReward() {
+      const profile = getActiveProfile();
+      if (profile.totalPoints < 10) {
+        showToast("10ポイントたまったら交換できるよ！");
+        return;
+      }
+      if (!confirm(`${profile.name}さんの10ポイントを、ごほうびと交換しますか？`)) return;
+      profile.totalPoints -= 10;
+      saveState();
+      render();
+      playCheckSound();
+      showToast("🎁 ごほうび交換完了！");
+    }
+
+    function changeGoal() {
+      const profile = getActiveProfile();
+      const input = prompt(`${profile.name}さんのごほうび目標ポイントを入力してください`, profile.goalPoints);
+      if (input === null) return;
+      const num = parseInt(input, 10);
+      if (!Number.isFinite(num) || num < 1) {
+        showToast("1以上の数字を入れてね");
+        return;
+      }
+      profile.goalPoints = num;
+      saveState();
+      render();
+    }
+
+    function resetToday() {
+      const profile = getActiveProfile();
+      const key = todayKey();
+      const doneList = (state.dailyLogs[key] && state.dailyLogs[key][profile.id]) || [];
+      if (doneList.length === 0) {
+        showToast("きょうの記録はまだないよ");
+        return;
+      }
+      if (!confirm(`${profile.name}さんのきょうの記録をリセットしますか？（累計ポイントも戻ります）`)) return;
+      const sum = doneList.reduce((acc, id) => {
+        const m = state.missions.find(item => item.id === id);
+        return acc + (m ? m.point : 0);
+      }, 0);
+      profile.totalPoints = Math.max(0, profile.totalPoints - sum);
+      state.dailyLogs[key][profile.id] = [];
+      saveState();
+      render();
+    }
+
+    function render(popMissionId = null) {
+      const profile = getActiveProfile();
+      const root = document.documentElement;
+      root.style.setProperty("--bg", profile.theme.bg);
+      root.style.setProperty("--accent", profile.theme.accent);
+      root.style.setProperty("--soft", profile.theme.soft);
+      root.style.setProperty("--border", profile.theme.border);
+      root.style.setProperty("--ok-bg", profile.theme.okBg);
+
+      updateSoundButton();
+
+      document.getElementById("tab-fuuko").classList.toggle("active", profile.id === "fuuko");
+      document.getElementById("tab-genichiro").classList.toggle("active", profile.id === "genichiro");
+
+      document.getElementById("kidTitle").innerHTML =
+        `${profile.avatar} ${profile.name} <span class="badge">${profile.gradeLabel}</span>`;
+      document.getElementById("totalBadge").textContent = `ぜんぶで ${profile.totalPoints} pt`;
+
+      const pct = Math.min(100, Math.round((profile.totalPoints / Math.max(1, profile.goalPoints)) * 100));
+      document.getElementById("goalBar").style.width = `${pct}%`;
+
+      const key = todayKey();
+      const doneList = (state.dailyLogs[key] && state.dailyLogs[key][profile.id]) || [];
+      const todayPts = doneList.reduce((acc, id) => {
+        const m = state.missions.find(item => item.id === id);
+        return acc + (m ? m.point : 0);
+      }, 0);
+      const remain = Math.max(0, profile.goalPoints - profile.totalPoints);
+
+      document.getElementById("todayText").textContent = `きょう ${todayPts} pt`;
+      document.getElementById("remainText").textContent =
+        remain === 0 ? "🎉 ごほうび達成！" : `ごほうびまで あと ${remain} pt`;
+
+      const filtered = state.missions.filter(m => m.target === "common" || m.target === profile.role);
+      const container = document.getElementById("missionList");
+      container.innerHTML = "";
+
+      Object.keys(TIMING_LABELS).forEach(timing => {
+        const group = filtered.filter(m => m.timing === timing);
+        if (group.length === 0) return;
+
+        const heading = document.createElement("div");
+        heading.className = "section-title";
+        heading.textContent = TIMING_LABELS[timing];
+        container.appendChild(heading);
+
+        group.forEach(m => {
+          const isDone = doneList.includes(m.id);
+          const btn = document.createElement("button");
+          btn.className = `mission ${isDone ? "done" : ""} ${popMissionId === m.id ? "pop" : ""}`;
+          btn.onclick = () => toggleMission(m.id);
+          const text = profile.displayMode === "hiragana" ? m.title : m.label;
+          btn.innerHTML = `
+            <span class="m-icon">${m.icon}</span>
+            <span class="m-text">${text}</span>
+            <span class="m-stamp">${isDone ? "できた！💮" : `+${m.point}pt`}</span>
+          `;
+          container.appendChild(btn);
+        });
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
